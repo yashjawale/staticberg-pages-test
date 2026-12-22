@@ -1,26 +1,33 @@
 {
     "formatVersion": 1,
     "site": {
-        "title": "Staticberg fixture",
-        "tagline": "A small site that exercises the source format",
+        "title": "Project documentation",
+        "tagline": "Documentation written in Markdown",
         "language": "en-US",
-        "timezone": "Asia/Kolkata",
-        "postsPerPage": 2,
+        "timezone": "UTC",
         "permalinks": {
-            "structure": "/%postname%/",
-            "categoryBase": "topics"
+            "structure": "/%postname%/"
         },
         "homepage": {
             "show": "page",
-            "page": "home",
-            "postsPage": "blog"
-        },
-        "logo": "public/media/2026/10/photo.png",
-        "icon": "public/media/2026/10/icon.png"
+            "page": "references"
+        }
     },
     "theme": {
         "source": "wordpress.org",
         "slug": "twentytwentyfive",
         "version": "1.5"
+    },
+    "docs": {
+        "sections": [
+            {
+                "title": "References",
+                "directory": "references"
+            },
+            {
+                "title": "Contributing",
+                "directory": "contributing"
+            }
+        ]
     }
 }
