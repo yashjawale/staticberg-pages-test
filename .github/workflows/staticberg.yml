@@ -23,10 +23,6 @@ concurrency:
   group: staticberg-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # The Staticberg commit that supplies the build environment. Move it deliberately when you want a newer one.
-  STATICBERG_REF: 2eb8f211f01497bcf0f5a30d8f9a05bf7833b631
-
 jobs:
   build:
     name: Build and check the site
@@ -35,50 +31,30 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: source
           persist-credentials: false
-      - uses: actions/checkout@v7
+
+      # Test only: reports whether the repository variable reached this run.
+      - name: Probe the repository variable
+        env:
+          DEST: ${{ vars.STATICBERG_DESTINATION }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: echo "head_repo=$HEAD_REPO destination_length=${#DEST}"
+
+      # The version after "@" chooses the Staticberg build that runs. Dependabot can keep it current (see the README).
+      - id: site
+        uses: yashjawale/staticberg@feat/pages-composite-action
         with:
-          repository: yashjawale/staticberg
-          ref: ${{ env.STATICBERG_REF }}
-          path: staticberg
-          persist-credentials: false
-
-      # The public URL of the published site, including the project path. Set the repository variable
-      # STATICBERG_DESTINATION (Settings > Secrets and variables > Actions > Variables) for a custom domain.
-      - name: Choose the production URL
-        id: destination
-        env:
-          CONFIGURED_URL: ${{ vars.STATICBERG_DESTINATION }}
-        run: |
-          owner="${GITHUB_REPOSITORY_OWNER,,}"
-          repository="${GITHUB_REPOSITORY#*/}"
-          repository="${repository,,}"
-          # A repository named <owner>.github.io is served from the root; any other is served under its name.
-          path="$repository/"
-          [ "$repository" = "$owner.github.io" ] && path=""
-          url="${CONFIGURED_URL:-https://$owner.github.io/$path}"
-          echo "Publishing to $url"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-
-      # Installs the declared theme, imports the source into a new WordPress, builds, and validates. The source is
-      # mounted read-only; the site appears in the output directory only if validation passes.
-      - name: Build
-        env:
-          SITE_URL: ${{ steps.destination.outputs.url }}
-        run: |
-          mkdir "$RUNNER_TEMP/site"
-          staticberg/build-environment/build.sh source "$RUNNER_TEMP/site" "$SITE_URL"
-
-      # Serves the output as a static host would, with WordPress gone, and requests every route and local link.
-      - name: Serve and check
-        env:
-          SITE_URL: ${{ steps.destination.outputs.url }}
-        run: node staticberg/scripts/check-static-site.mjs --output "$RUNNER_TEMP/site" --destination "$SITE_URL"
+          # The public URL of the published site, including any project path. Set the repository variable
+          # STATICBERG_DESTINATION (Settings > Secrets and variables > Actions > Variables), for example
+          # https://<owner>.github.io/<repository>/ or your custom domain. A push fails until it is set.
+          destination: ${{ vars.STATICBERG_DESTINATION }}
+          # GitHub gives no repository variables to pull requests from forks, so they are built for this address
+          # instead. Pull requests never publish, so a wrong host here only affects the downloadable preview.
+          pull-request-destination: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: ${{ runner.temp }}/site
+          path: ${{ steps.site.outputs.path }}
 
   deploy:
     name: Deploy to GitHub Pages
