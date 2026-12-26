@@ -5,3 +5,5 @@ section folder holds Markdown documents, and images sit beside them or in `publi
 Gutenberg content. `npm run test:docs` builds it.
 
 This file is not inside a section, so it is not published.
+
+Edited from a fork.
