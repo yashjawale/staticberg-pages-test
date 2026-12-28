@@ -1,3 +1,7 @@
+---
+title: Preview checklist
+---
+
 # Preview checklist
 
 This page exists only in the pull request.
