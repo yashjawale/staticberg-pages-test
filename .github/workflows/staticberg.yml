@@ -41,7 +41,7 @@ jobs:
       # The public address of the site is the "destination" in .staticberg/site.json, which Staticberg writes from the
       # address saved in its settings. Pass "destination:" here only to override it.
       - id: site
-        uses: yashjawale/staticberg@f7605c7b292b0453c560381358e87d55f6c156ec
+        uses: yashjawale/staticberg@fd11a193b738a6acc7bf0eab1390c5e6ebd2def4
 
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
 
       # Give "source:" here too if the build step above is given one.
-      - uses: yashjawale/staticberg/preview@f7605c7b292b0453c560381358e87d55f6c156ec
+      - uses: yashjawale/staticberg/preview@fd11a193b738a6acc7bf0eab1390c5e6ebd2def4
 
   preview-link:
     name: Comment the preview links
@@ -73,7 +73,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: yashjawale/staticberg/preview/publish@f7605c7b292b0453c560381358e87d55f6c156ec
+      - uses: yashjawale/staticberg/preview/publish@fd11a193b738a6acc7bf0eab1390c5e6ebd2def4
 
   deploy:
     name: Deploy to GitHub Pages
