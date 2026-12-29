@@ -1,0 +1,12 @@
+name: probe
+on:
+  pull_request_target:
+    types: [closed]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ref=$GITHUB_REF merged=$MERGED"
+        env:
+          MERGED: ${{ github.event.pull_request.merged }}
